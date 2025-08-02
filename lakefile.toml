@@ -1,0 +1,10 @@
+name = "std-do"
+version = "0.1.0"
+defaultTargets = ["std-do"]
+
+[[lean_lib]]
+name = "StdDo"
+
+[[lean_exe]]
+name = "std-do"
+root = "Main"
