@@ -7,14 +7,14 @@ def hello := "world"
 
 namespace List
 
-theorem exists_mem_iff_exists_getElem (P : α → Prop) (l : List α) :
+theorem exists_mem_iff_exists_getElem {α : Type} (P : α → Prop) (l : List α) :
     (∃ x ∈ l, P x) ↔ ∃ (i : Nat), ∃ hi, P (l[i]'hi) := by
   constructor
   case mp =>
-    rintro ⟨ y, hymem, hyp ⟩
-    rcases (mem_iff_getElem.mp hymem) with ⟨i, hi, hli⟩
-    rw [← hli] at hyp
-    exact ⟨i, hi, hyp⟩
+    rintro ⟨x, hxmem, hxp⟩
+    rcases (mem_iff_getElem.mp hxmem) with ⟨i, hi, hlia⟩
+    rw [← hlia] at hxp
+    exact ⟨i, hi, hxp⟩
   case mpr =>
     rintro ⟨ i, hi, hp ⟩
     let x := l[i]'hi
@@ -23,10 +23,11 @@ theorem exists_mem_iff_exists_getElem (P : α → Prop) (l : List α) :
 
   /-
   An ExistsPair R l term means that there is a pair of indices i, j with i < j
-  and `R i j`. It reuses `List.pairwise`.
+  and `R i j`. It reuses `List.pairwise` which has useful @[simp] and @[grind] lemmas.
 
-  not_pairwise : ¬ ∀ i, j, i < j, ¬ R l[i] l[j]
-                 ∃ i, j, i < j, R l[i] l[j]
+  not_pairwise : ¬ ∀ i, j, (i < j → ¬ R l[i] l[j])
+               : ¬ ∀ i, j, (¬ i < j ∨ ¬ R l[i] l[j])
+                 ∃ i, j, i < j ∧ R l[i] l[j]
 
   The structure has a single field of type Prop so it can be used directly as a Prop
   (see next theorem).
@@ -43,7 +44,7 @@ theorem exists_mem_iff_exists_getElem (P : α → Prop) (l : List α) :
   -- definition.
   @[simp, grind]
   theorem not_existsPair_nil {P : α → α → Prop} : ¬ ExistsPair P [] := by
-    simp [existsPair_iff_not_pairwise]
+    simp only [existsPair_iff_not_pairwise, Pairwise.nil, not_true_eq_false, not_false_eq_true]
 
   @[simp, grind]
   theorem existsPair_cons {P : α → α → Prop} {x : α} {xs : List α} :
